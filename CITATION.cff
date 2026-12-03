@@ -8,4 +8,15 @@ authors:
     given-names: Mahdi
     affiliation: Independent Researcher
     orcid: "https://orcid.org/0009-0009-1912-8489"
-
+version: 1.0.0
+repository-code: "https://github.com/mahdi-eth/unexecuted-agents"
+preferred-citation:
+  type: unpublished
+  title: "On the Mathematics of Unexecuted Agents Under Finite Information"
+  doi: "10.5281/zenodo.24783350"
+  year: 2026
+  authors:
+    - family-names: Ettehadnejad
+      given-names: Mahdi
+      affiliation: Independent Researcher
+      orcid: "https://orcid.org/0009-0009-1912-8489"

@@ -2,7 +2,7 @@
 
 Mahdi Ettehadnejad · Independent Researcher · ORCID 0009-0009-1912-8489
 
-[Manuscript](paper/unexecuted-agents-final.pdf) · [LaTeX source](paper/unexecuted-agents-final.tex)
+[Paper (Zenodo preprint, DOI reserved)](https://doi.org/10.5281/zenodo.24783350) · [Manuscript](paper/unexecuted-agents-final.pdf) · [LaTeX source](paper/unexecuted-agents-final.tex)
 
 The paper characterizes when a modified output distribution can be sampled exactly through the original architecture's finite observation channels. The supported signed-span and positive-cone conditions distinguish uniformly bounded expected query cost from finite controller memory.
 

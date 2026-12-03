@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "Please cite this manuscript when using the results or software."
-type: unpublished
+type: software
 title: "On the Mathematics of Unexecuted Agents Under Finite Information"
-abstract: "Mathematical foundations for exact simulation, historical evidence and resource-constrained agent decisions."
+abstract: "Reproducibility software for exact simulation from finite observation interfaces."
 authors:
   - family-names: Ettehadnejad
     given-names: Mahdi

@@ -1,0 +1,430 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[margin=1in,top=0.90in,bottom=0.90in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+\setlength{\abovecaptionskip}{8pt}
+\setlength{\belowcaptionskip}{6pt}
+\renewcommand{\arraystretch}{1.12}
+\newtheorem{theorem}{Theorem}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\row}{\operatorname{row}}
+\newcommand{\cone}{\operatorname{cone}}
+\newcommand{\TV}{\operatorname{TV}}
+\title{On the Mathematics of Unexecuted Agents\\Under Finite Information}
+\ifdefined\blindreview
+  \author{Anonymous submission}\date{}
+  \hypersetup{pdftitle={On the Mathematics of Unexecuted Agents Under Finite Information},pdfauthor={Anonymous submission}}
+\else
+  \author{Mahdi Ettehadnejad\\[2pt]\small Independent Researcher\\\small ORCID: \href{https://orcid.org/0009-0009-1912-8489}{0009-0009-1912-8489}}
+  \date{December 2026}
+  \hypersetup{pdftitle={On the Mathematics of Unexecuted Agents Under Finite Information},pdfauthor={Mahdi Ettehadnejad},pdfsubject={Exact distributional simulation from finite observation interfaces},pdfkeywords={exact sampling, Bernoulli factories, agent architectures, sequential experiments, finite-state computation}}
+\fi
+\begin{document}
+\maketitle
+
+\begin{abstract}
+What can be established about the behavior of an agent without executing its proposed architecture? I consider a finite observation model in which the source channels and the conditional law of the proposed output are known, while the population of episodes is unknown. A query observes a new, independent episode. Exact simulation with uniformly bounded expected query cost is possible if and only if each target row belongs to the signed span of the source rows supported on its positive set. For exact simulation with finite internal memory (an almost-surely terminating, time-homogeneous finite-state controller), the representation must be nonnegative. I give constructions for both cases and prove their necessity. In particular, failure of the first condition for an identifiable target gives a divergent lower bound on mean cost along populations approaching a zero face. The two conditions are linear feasibility problems. Together with criteria for identification, eventual exactness and a fixed query cap for deterministic targets, they distinguish the information and computational requirements of simulation. Two applications, judge aggregation and a finite blackjack agent, illustrate the resulting differences in observation design and query cost.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Exact sampling, Bernoulli factories, agent architectures, sequential experiments, finite-state computation.
+
+\section{Introduction}
+Given the history and architectural configuration of an agent, what can we mathematically establish about an architecture that has never been executed? And what are the limitations imposed by information, time and memory?
+
+As artificial agents become more and more autonomous, they will develop persistent memories, representations of their environments, and complex sequences of interaction with the world. Understanding such systems will become a scientific necessity. Of particular interest here is the architecture surrounding the model: how information is made available to it, how its world is represented, and what actions it can perform. These are parts of an agent that we can change without changing the model.
+
+Ordinarily, to understand the effect of such a change, we would construct the modified agent and execute it. How far will this practice scale when a single agent has a large memory, acts on the world, and undergoes many architectural changes? Mathematics allows us to represent a phenomenon in a formal system in which relations between its parts can be studied. A mathematical representation of an agent could similarly allow us to investigate entire families of architectures without constructing each one individually. Even within such a representation, however, there is the question of what information an execution of one architecture gives us about another.
+
+I consider a finite observation model. The conditional law of the proposed architecture's output and the observation channels of the original architecture are known; the population of episodes is not. Each query observes a new, independent episode through one of finitely many channels, each with a finite alphabet. It is the interface that is finite, rather than necessarily the number of queries. I also investigate restrictions on query cost and internal memory.
+
+\paragraph{An example.}
+Consider three judges giving binary verdicts on the same case. The original architecture records whether a particular pair agrees and, if so, its verdict. The proposed architecture returns a majority verdict. Agreement determines the majority on that case, but disagreement does not. Suppose that different queries, even those concerning different pairs, refer to independent cases. Can we obtain the distribution of the majority from the available observations?
+
+Assign equal mass to the four vote triples of even parity in one population and to the four triples of odd parity in another. Every pair of votes has the same joint distribution in both populations, although the probability of a majority of ones is $3/4$ in the first and $1/4$ in the second. An adaptive procedure cannot distinguish these populations even with arbitrarily many independent pair records. Its worst-case expected absolute error in estimating the majority probability is at least $1/4$. The location of the missing information matters more than the number of records on disk.
+
+Suppose we modify what is recorded until the majority law is uniquely determined. Is it now possible to draw an exact sample from that law? Can we do so at uniformly bounded expected query cost, or with finite internal memory? It is possible for the available information to uniquely determine a probability distribution without permitting its exact simulation under a given computational constraint. The distinction between mathematical identification and computational realization is central to this work.
+
+To recover the proposed output on a particular historical case, we would need information relating the observations and that output on the same episode. An independent draw from the correct distribution cannot establish this relation. I do not seek to establish that arbitrary agent behavior can be predicted from historical observations. Rather, I investigate the conditions under which specified distributions can be reproduced exactly, and the mathematical limitations imposed by the available observations.
+
+Mathematically, the problem belongs to the theory of Bernoulli factories \cite{mossel,multi}, in which one constructs a sample from a prescribed distribution using observations of distributions whose parameters are unknown. The multiparameter existence theorem of Paes Leme and Schneider \cite{multi} gives, by specialization, the condition for almost-surely terminating exact simulation in the present model. But the existence of such a procedure does not in itself give a uniform bound on its expected cost, nor does it establish that it can be implemented with finite internal memory.
+
+The two principal contributions of this work concern these additional requirements. First, I characterize exact simulation with uniformly bounded expected query cost by a signed linear span restricted by the support of the target. I give a sampling construction and establish a divergent lower bound on expected cost when the condition fails for an identifiable target. Second, I characterize exact simulation with finite internal memory by membership in a nonnegative cone, irrespective of how large the finite state space is allowed to be.
+
+Both conditions are linear feasibility problems on the observation channels themselves. One can therefore also use them to study what an architecture must observe if a particular simulation guarantee is required of it.
+
+\section{The mathematical object and its observation interfaces}
+\subsection{Latent episodes and output laws}
+Let $X$ and $Y$ be finite nonempty sets. An element $x\in X$ describes a latent episode, and $y\in Y$ an output of the proposed architecture. The distribution of episodes, $\mu\in\Delta(X)$, is unknown and may be any distribution on $X$, including a point mass. The output law conditional on the episode is specified by a known column-stochastic matrix
+\[
+ T_{yx}=\Pr(y\mid x),\qquad \sum_{y\in Y}T_{yx}=1.
+\]
+The distribution to be simulated is $T\mu$. Specifying $T$ leaves this distribution unknown because $\mu$ is unknown. The derivation of $T$ from an arbitrary model or program is not part of the present investigation.
+
+Let the source architecture have a nonempty finite menu of instruments, with instrument $i$ specified by a finite alphabet $O_i$ and a known column-stochastic matrix $G_i$. A query selects $i$ and returns a symbol with law $G_i\mu$. The choice may depend on previous observations, but each episode is independent of the past conditional on that choice. Several fields recorded together define one instrument with a joint alphabet; separate queries cannot recover fields of the same episode.
+
+An exact sampler must terminate almost surely and emit an output of law $T\mu$, using the same procedure for every $\mu$. Denote its number of source queries by $N$. Randomization independent of $\mu$ is free. Time is measured in queries, excluding internal computation and elapsed time. The model excludes repeated reads of a subject, dependent episodes, population drift and unknown or misspecified conditional channels.
+
+For a fixed archive sampled with replacement, $\mu$ is the empirical population. Exactness then holds relative to that population, not necessarily to the process which generated the archive.
+
+\subsection{The linear structure of the problem}
+Stack the matrices $G_i$ vertically to form $G$, and index its rows $g_j$ by pairs of instrument and symbol. Write $t_y=T_{y\cdot}$ and let
+\[
+ J_y=\{j:\supp g_j\subseteq\supp t_y\}.
+\]
+Here support denotes the set of nonzero entries. Membership in $J_y$ means that the observation associated with $g_j$ cannot occur on a latent state which forbids output $y$. Empty spans and cones contain zero; globally impossible source symbols may be removed.
+
+Two restrictions on the sampler are of interest: a finite bound on expected queries independent of $\mu$, and a finite internal state space with time-homogeneous transitions. All information accessible between queries counts as internal memory, including any clock, transcript or address into a random tape. Real constants and exact auxiliary random choices are permitted. For rational channels, the implementation checks rational certificates.
+
+\begin{theorem}[Uniform mean cost]\label{th:mean}
+An exact sampler satisfying $\sup_{\mu\in\Delta(X)}\E_\mu N<\infty$ exists if and only if
+\[
+ t_y\in\operatorname{span}\{g_j:j\in J_y\}\qquad\text{for every }y\in Y.
+\]
+If the target is identifiable but this condition fails, two one-parameter families of physical populations can be constructed for which a lower bound on the expected number of queries diverges.
+\end{theorem}
+
+\begin{theorem}[Finite internal memory]\label{th:cone}
+An almost-surely terminating, time-homogeneous finite-state exact sampler exists if and only if
+\[
+ T=BG\qquad\text{for some entrywise nonnegative matrix }B.
+\]
+Equivalently, every $t_y$ belongs to the nonnegative cone generated by the source rows. Whenever a finite controller suffices, an independent one-record rejection procedure with constant acceptance probability also suffices.
+\end{theorem}
+
+Theorem~\ref{th:cone} implies Theorem~\ref{th:mean}'s feasibility condition: if a nonnegative sum vanishes at a state, every positively weighted term must vanish there. The converse fails. In the degenerate case of an empty source menu, the attainable targets are exactly those with identical columns; the remaining analysis assumes a nonempty menu.
+
+\subsection{A two-state example}
+Let $\theta$ be an unknown win probability. A binary source reports the outcome with independent flip probability $1/4$, so the probability of a reported win is $p=1/4+\theta/2$. Suppose the proposed instrument flips with probability $1/8$. Its win probability is
+\[
+ \frac18+\frac34\theta=\frac32p-\frac14.
+\]
+The two channels and the unique linear representation are
+\[
+ G=\frac14\begin{pmatrix}3&1\\1&3\end{pmatrix},\qquad
+ T=\frac18\begin{pmatrix}7&1\\1&7\end{pmatrix},\qquad
+ TG^{-1}=\frac14\begin{pmatrix}5&-1\\-1&5\end{pmatrix}.
+\]
+All entries of $T$ are positive, so every source row belongs to each $J_y$. However, the unique solution $TG^{-1}$ contains negative entries. Uniformly finite expected cost is possible, whereas finite internal memory is not.
+
+If $p$ were known, sampling the proposed output would be immediate. Here only observations of a coin with bias $p$ are available. In particular, substituting a single zero observation into the affine formula gives a negative value. We require a construction implementing the signed representation as an actual probability law.
+
+\section{From a signed representation to an exact sample}
+Suppose the condition of Theorem~\ref{th:mean} holds. Choose real coefficients $c_{yj}$ satisfying
+\[
+ t_y=\sum_j c_{yj}g_j,\qquad c_{yj}=0\quad(j\notin J_y).
+\]
+Ignore identically zero target rows. For each remaining label define
+\[
+ M_y=\sum_j|c_{yj}|,\qquad m_y=\sum_j|c_{yj}|g_j\mu,
+ \qquad p_y=t_y\mu,\qquad M=\sum_y M_y.
+\]
+Removing the signs in the representation of the desired probability $p_y$ gives $m_y$. The support restriction bounds the ratio of these quantities:
+\begin{equation}\label{eq:domination}
+ p_y\le m_y\le\kappa_y p_y,\qquad
+ \kappa_y=\max_{x:t_{yx}>0}\frac{\sum_j|c_{yj}|g_{jx}}{t_{yx}}.
+\end{equation}
+The lower bound follows from the triangle inequality. If $t_{yx}=0$, all contributing source entries vanish at $x$. At the other states their absolute weighted sum is at most $\kappa_y t_{yx}$. Integrating over $\mu$ proves the upper bound. In particular, $m_y=0$ if and only if $p_y=0$.
+
+The construction first proposes a label with mass proportional to $m_y$, then accepts it with conditional probability $p_y/m_y$. The following trials realize these probabilities without knowledge of $\mu$.
+
+\paragraph{Proposal.} Draw $(y,j)$ with probability $|c_{yj}|/M$ and query the instrument of $j$. Continue to the correction if the returned symbol is $j$; otherwise restart. The mass reaching the correction at $y$ is $m_y/M$.
+
+\paragraph{Generating a sign.} For a proposed $y$, draw $j$ with probability $|c_{yj}|/M_y$ and query its instrument. Repeat this trial independently until the symbol matches, then report whether $c_{yj}$ is negative. The probability of a negative sign is
+\[
+ b_y=\frac{m_y-p_y}{2m_y},
+\]
+and the mean number of queries per sign is $M_y/m_y$. A label with $m_y=0$ cannot reach the correction.
+
+\paragraph{Correction.} The desired acceptance probability is $p_y/m_y=1-2b_y$. A Bernoulli factory constructs a coin of specified bias from independent flips of a coin of unknown bias. By \eqref{eq:domination}, $2b_y\le 1-1/\kappa_y$. Huber's linear factory \cite[Theorem~1]{huber} produces a $2b_y$ coin using at most $19/e_y$ signs in expectation, where $e_y=\min(1/2,1/\kappa_y)$. Accept on the complementary outcome. For a label with nonnegative coefficients accept directly.
+
+Each attempt now emits label $y$ with probability
+\[
+ \frac{m_y}{M}\frac{p_y}{m_y}=\frac{p_y}{M}.
+\]
+The probability of accepting some label is $1/M$, independent of the population. Independent repetition until acceptance gives precisely the law $T\mu$.
+
+\subsection{The expected number of queries}
+The cost of acquiring a sign is proportional to $1/m_y$ and may diverge for rare labels. But the probability of entering the correction is proportional to $m_y$. Conditional on reaching $y$, the expected work of the factory is bounded by $(19/e_y)(M_y/m_y)$. Multiplication by $m_y/M$ cancels the dependence on $m_y$. Including the proposal query, the mean work per attempt is bounded by
+\[
+ 1+\frac{19}{M}\sum_{y:\exists j,\ c_{yj}<0}\frac{M_y}{e_y}.
+\]
+To justify this multiplication, condition on the preceding signs and internal choices before requesting a fresh sign. Its mean acquisition cost is unchanged. The same argument applies to the outer repetitions, each with success probability $1/M$. The expected number of queries per emitted output satisfies
+\begin{equation}\label{eq:cost}
+ \sup_\mu\E_\mu N\le M+19\sum_{y:\exists j,\ c_{yj}<0}\frac{M_y}{e_y}.
+\end{equation}
+This proves sufficiency in Theorem~\ref{th:mean}. The cancellation of a rare branch's probability against its conditional acquisition cost also occurs in prior work on polytope rounding \cite[Sec.~4.1 and Lemma~4.8]{combinatorial}.
+
+\subsection{Packing the coefficient envelopes}
+The proposal above discards observations which might have served another row of the same instrument. Instead choose the instrument before assigning the label. Write $c_{yio}$ for the coefficient of instrument $i$ and symbol $o$, and put
+\[
+ L=\sum_i\max_{o\in O_i}\sum_y|c_{yio}|,\qquad
+ L_y=\sum_i\max_{o\in O_i}|c_{yio}|.
+\]
+Let $d_i=\max_o\sum_y|c_{yio}|$. Choose $i$ with probability $d_i/L$ and, after observing $o$, select $y$ with probability $|c_{yio}|/d_i$, rejecting otherwise. To obtain a sign for $y$, use the envelope $d_{yi}=\max_o|c_{yio}|$: choose $i$ with probability $d_{yi}/L_y$, accept with probability $|c_{yio}|/d_{yi}$, and return the coefficient's sign. Omit zero envelopes.
+
+The proposal mass becomes $m_y/L$ and the mean cost per sign becomes $L_y/m_y$. Thus
+\begin{equation}\label{eq:packed}
+ \sup_\mu\E_\mu N\le L+19\sum_{y:\exists j,\ c_{yj}<0}\frac{L_y}{e_y}.
+\end{equation}
+Since $L\le M$ and $L_y\le M_y$, packing weakly decreases the certified bound for a fixed lift. Neither construction is claimed to minimize expected cost over all exact samplers.
+
+Each rejected proposal or correction restarts the procedure. All signs use fresh queries, including the first sign after a successful proposal. The number of queries and internal draws is unrestricted. A fixed truncation can change the output law.
+
+\section{Necessity: populations near a zero face}
+First suppose $t_y\notin\row(G)$. There exists $h$ with $Gh=0$ and $t_yh\ne0$. Since the rows of each instrument sum to the all-ones row, $\sum_xh_x=0$. Normalizing the positive and negative parts of $h$ gives two populations with identical source laws and different target laws. No adaptive choice of instruments can distinguish them.
+
+Now suppose the target is identifiable but its supported-span condition fails at $y$. The zero set of $t_y$ must be nonempty; otherwise row inclusion would imply the condition. Let $\mu_0$ be uniform on $\{x:t_{yx}=0\}$. We construct two populations near $\mu_0$, where output $y$ is impossible.
+
+Take $h$ orthogonal to the supported rows with $t_yh\ne0$. Center it by subtracting $(\sum_xh_x)\mu_0$; this leaves its products with $t_y$ and the supported rows unchanged. Normalize the positive and negative parts, then mix both distributions with the same full-support distribution of weight $1/2$. The resulting $v^+$ and $v^-$ agree on the supported rows. Their target probabilities
+\[
+ \alpha=t_yv^+,\qquad \beta=t_yv^-
+\]
+are distinct and strictly positive. Consider the two families
+\begin{equation}\label{eq:families}
+ \mu_\epsilon^\pm=(1-\epsilon)\mu_0+\epsilon v^\pm,
+ \qquad 0<\epsilon<1.
+\end{equation}
+Both physical populations approach the same zero face of the simplex.
+
+If $g_j\mu_0=0$, the row is supported on the positive set of $t_y$, and its probabilities in both populations coincide. The remaining rows have positive mass at $\mu_0$ and differ between the populations by $O(\epsilon)$. Define
+\[
+ C=\max_i\sum_{\substack{j\in i:\ g_j\mu_0>0}}
+       \frac{[g_j(v^+-v^-)]^2}{g_j\mu_0},
+\]
+where $j\in i$ ranges over instrument $i$'s rows. The chi-squared upper bound on KL divergence gives
+\begin{equation}\label{eq:kl}
+ \KL(G_i\mu_\epsilon^+\,\|\,G_i\mu_\epsilon^-)
+ \le \frac{C\epsilon^2}{1-\epsilon}.
+\end{equation}
+Identification implies $C>0$: if $C=0$, all source laws coincide despite the distinct target laws.
+
+The output event $\{y\}$ has masses $\epsilon\alpha$ and $\epsilon\beta$. Its KL divergence is bounded below by the squared Hellinger contribution
+\[
+ (\sqrt{\epsilon\alpha}-\sqrt{\epsilon\beta})^2
+ \ge \epsilon\frac{(\alpha-\beta)^2}{2(\alpha+\beta)}.
+\]
+The per-query divergence is of order at most $\epsilon^2$, but the required output divergence is at least of order $\epsilon$. By the stopped likelihood chain rule and data processing \cite[Lemma~1]{kaufmann}, exact simulation requires
+\[
+ \epsilon\frac{(\alpha-\beta)^2}{2(\alpha+\beta)}
+ \le \E_{\mu_\epsilon^+}N\,\frac{C\epsilon^2}{1-\epsilon}.
+\]
+At fixed $\epsilon$, feasible symbols have positive probability in both populations and the log-likelihood increments are bounded. Truncation justifies the stopped identity for finite expected work; infinite expected work already rules out a uniform bound. Consequently
+\begin{equation}\label{eq:lower}
+ \E_{\mu_\epsilon^+}N\ge
+ \frac{(\alpha-\beta)^2}{2(\alpha+\beta)C}\frac{1-\epsilon}{\epsilon}.
+\end{equation}
+As $\epsilon\downarrow0$, this bound diverges. This proves necessity in Theorem~\ref{th:mean}.
+
+The divergence is a worst-population statement; an infinite expectation at a particular population is not required. The construction makes the supported observations agree exactly while retaining a nonzero first-order difference in the target mass.
+
+\section{Necessity of a nonnegative representation for finite memory}
+Can a signed representation be realized by a sufficiently large finite-state controller? The constraint comes from the rational form of its absorption law. In particular, the law is defined on observation profiles which need not arise from any physical population.
+
+By identification, write $T=DG$ for a real matrix $D$. Let
+\[
+ K=G\Delta(X),\qquad A=\operatorname{aff}K,
+\]
+Let $\mathcal P=\prod_i\Delta(O_i)$ after removing globally impossible symbols. The physical observation profiles form $K\subseteq\mathcal P$, and $(Dp)_y$ is a probability on $K$.
+
+Suppose a time-homogeneous finite-state controller is exact. Discard states unreachable under a full-support input. Every remaining transient state has a path to absorption, since termination is almost sure at that input. Strictly positive profiles in $\mathcal P$ all induce the same transition graph. Thus absorption is almost sure on all such profiles, including those outside $K$.
+
+Let $Q(p)$ be the transient transition matrix and $b_y(p)$ the vector of direct transition probabilities to output $y$. Their entries are affine in $p$: instrument choices are randomized and state transitions depend on the returned symbols, while internal random transitions have constant entries. Equivalently, collapse internal randomization into steps ending at an observation or output. The absorption probability is
+\begin{equation}\label{eq:absorb}
+ r_y(p)=e_{\rm start}^{\mathsf T}(I-Q(p))^{-1}b_y(p).
+\end{equation}
+This is rational on the strictly positive profiles; almost-sure absorption ensures that its denominator is nonzero there.
+
+On the relative interior of $K$, exactness gives $r_y(p)=(Dp)_y$. Clearing the denominator yields a polynomial vanishing on a relatively open subset of $A$, hence throughout $A$. At every strictly positive profile in $A\cap\mathcal P$, $(Dp)_y$ therefore equals a probability of absorption and is nonnegative. A boundary profile in $A\cap\mathcal P$ is a limit of its mixtures with a strictly positive physical profile. Hence
+\begin{equation}\label{eq:nonneg}
+ (Dp)_y\ge0\qquad(p\in A\cap\mathcal P).
+\end{equation}
+Only the necessity of rational absorption has been used.
+
+Take a signed vector $h$ with $Gh\ge0$ and put $s=\sum_xh_x$. Each instrument block of $Gh$ has sum $s\ge0$. If $s=0$, then $Gh=0$, so identification gives $Th=0$. If $s>0$, then $Gh/s\in A\cap\mathcal P$ because the coordinates of $h/s$ sum to one. By \eqref{eq:nonneg}, $Th=sD(Gh/s)\ge0$. Thus
+\[
+ Gh\ge0\quad\Longrightarrow\quad t_yh\ge0
+ \qquad\text{for every }y.
+\]
+By Farkas's lemma each $t_y$ belongs to the nonnegative cone of the source rows. Collecting the coefficients gives $T=BG$ with $B\ge0$.
+
+\paragraph{Sufficiency.}
+Suppose $T=BG$ with $B\ge0$. Choose strictly positive weights $w_i$ summing to one and $\rho>0$ such that
+\[
+ \rho\sum_y B_{yio}\le w_i\qquad(i\text{ and }o\in O_i).
+\]
+Select $i$ with probability $w_i$ and observe $o$. Emit $y$ with probability $\rho B_{yio}/w_i$ and reject otherwise. Each attempt emits $y$ with mass $\rho t_y\mu$ and succeeds with probability $\rho$. Repetition gives the exact law with finite memory. The number of queries is geometric with mean $1/\rho$ and an exponential tail.
+
+This proves Theorem~\ref{th:cone}. When the cone condition fails, enlarging the state space to any other finite size cannot restore exactness.
+
+\section{Several meanings of sufficient information}
+For a given observation interface, the answer to whether it suffices for simulation depends on the guarantee required. Table~\ref{tab:classes} collects the conditions; Appendix~\ref{sec:ends} establishes the three cases outside the principal theorems. A hard deadline throughout this work is a fixed cap on source queries, not on elapsed time.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Criteria for different computational and informational guarantees on a finite, nonempty interface. The final row is restricted to deterministic target channels.}\label{tab:classes}
+\begin{tabular}{@{}p{0.44\linewidth}p{0.50\linewidth}@{}}
+\toprule
+Requested guarantee & Necessary and sufficient condition\\\midrule
+Uniform approximation in output TV & $\row(T)\subseteq\row(G)$\\[3pt]
+Exact, almost-sure termination & Row inclusion and a local symbol witness for every positive target entry\\[3pt]
+Exact, uniformly finite mean queries & $t_y\in\operatorname{span}\{g_j:j\in J_y\}$ for every $y$\\[3pt]
+Exact, finite internal memory & $t_y\in\cone\{g_j\}$ for every $y$\\[3pt]
+Exact, fixed query cap (deterministic $T$) & One instrument decodes the target (a constant target needs none)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A binary reporter with a known flip probability strictly between zero and one and different from $1/2$ identifies the underlying win probability. Yet either reported symbol is possible at either latent state. The unflipped bit cannot be sampled exactly over the whole simplex. The three-judge example in Section~7 separates almost-sure completion from uniformly bounded mean cost; the two-state example of Section~2 separates the latter from finite memory. An erasure logger admits finite-memory simulation but not a fixed query cap for the deterministic target. These examples separate every adjacent pair of guarantees in the table.
+
+\section{Two applications to observation design}
+\subsection{The majority of three judges}
+Return to the three judges, with the original menu of pairwise agreement reports. The optional instruments are the three individual votes, the two unanimity indicators and the full joint tuple. Each additional binary instrument costs one setup unit; the joint tuple costs three. The observations are on independent episodes. These costs are specified for the finite design problem and are not estimates of actual storage or compute prices.
+
+For a label $y$, let $a_{12,y},a_{13,y},a_{23,y}$ denote the indicators that the corresponding pair agrees on $y$, let $u_y$ be the indicator of unanimity on $y$, and let $m^{\rm maj}_y$ be the majority indicator. On every vote triple,
+\[
+ m^{\rm maj}_y=a_{12,y}+a_{13,y}+a_{23,y}-2u_y.
+\]
+Each term on the right is supported where the majority is $y$. The two unanimity indicators give a supported signed representation for each target row. Adding just one unanimity indicator can satisfy identification and the local witness criterion, but not the uniform-mean criterion. The reproduction artifact contains a pair of populations giving the lower bound $3(1-\epsilon)/(7\epsilon)$ on mean queries along the pair.
+
+Enumeration of all subsets of the six optional instruments gives the minima in Table~\ref{tab:panel}. The full joint record gives the majority with one query. Different menus, especially menus allowing additional joint records, may have different minima.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Minimum additional setup cost in the six-option judge-aggregation design menu.}\label{tab:panel}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Required guarantee & Minimum cost (units)\\\midrule
+Almost-sure exactness & 1\\
+Uniformly finite mean queries & 2\\
+Finite internal memory & 3\\
+Deterministic hard query cap & 3\\\bottomrule
+\end{tabular}
+\end{table}
+
+The signed sampler was evaluated on 250 released alphaNLI judge tuples \cite{panel}, sampled independently with replacement. It consumed 257,980 archive reads for 1,000 outputs (mean 257.98, maximum 5,852). There were 493 first-label majorities, against a frequency of $126/250$ in the archive. Exactness for the empirical law follows from the construction, not from agreement between finite frequencies. The experiment does not establish that the empirical law matches future episodes.
+
+Two extra binary streams suffice for the uniform mean guarantee, yet this implementation uses 257.98 records per output on average. A joint record needs only one. Minimizing the information exposed and minimizing the work required to use it are distinct design objectives.
+
+\subsection{A blackjack agent and altered output channels}
+The second application uses the fixed blackjack policy of sticking on 20 or 21 described by Sutton and Barto \cite{sutton}, implemented in Gymnasium Blackjack-v1 \cite{gym}. The policy is taken from outside this study; the loggers and targets are designed here. Each query initiates an independent game. Strict wins are positive, and losses and draws are nonwins.
+
+The full logger reveals the outcome. An erasure logger reveals wins with probability $1/3$ and nonwins with probability $2/3$, returning an erasure otherwise. Accepting half of the revealed nonwins gives constant acceptance probability $1/3$ and the true outcome distribution. The mean is three games, with finite internal memory. Arbitrarily long erasure sequences are possible under either constant population, ruling out a fixed query cap for the deterministic target.
+
+A source that flips the outcome independently with probability $1/4$ identifies the win probability, but cannot simulate the true outcome exactly for all populations. For a target with flip probability $1/8$, the map from the reported win probability $p$ is instead $3p/2-1/4$. Its affine extension is negative at $p=0$. As in Section~2, the signed-span criterion holds and the cone criterion fails.
+
+\paragraph{Experimental protocol.}
+One trial consists of all source games required to produce one output. Standard errors are computed across these trials, so long trials do not receive disproportionate weight. The policy, rates, trial counts and seed schedule were fixed before sampling. The direct calibration uses 2,000 games; each other arm has 400 trials with disjoint seed offsets for native play, logger noise and internal random decisions. The games are generated on demand, unlike the fixed archive used in the judge experiment.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Native games required per emitted output in the blackjack experiment. SE is the sample standard error of mean cost across seeded trials. The last two arms have the edited stochastic target; the first three concern strict wins.}\label{tab:games}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Interface & Outputs & Positive & Mean games & SE & Max\\\midrule
+Direct calibration & 2,000 & 577 & 1.00 & 0.00 & 1\\
+Full record & 400 & 118 & 1.00 & 0.00 & 1\\
+Erasure retry & 400 & 125 & 2.90 & 0.13 & 17\\
+Signed gate & 400 & 137 & 65.69 & 2.41 & 401\\
+Packed gate & 400 & 129 & 57.29 & 2.59 & 578\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering\small
+\begin{tabular}{@{}ll@{\quad}r@{}}
+&\multicolumn{2}{l}{Uniform upper bound on mean games per output}\\[5pt]
+Signed gate & \rule{145.53pt}{7pt} & 231\\[4pt]
+Packed gate & \rule{120.645pt}{7pt} & 191.5
+\end{tabular}
+\caption{Certified uniform mean bounds for the two implementations of the same signed lift. Bar lengths are proportional to the bounds, with zero as their common origin. These are guarantees, not empirical means.}\label{fig:bounds}
+\end{figure}
+
+The erasure procedure used 1,161 games in 400 trials. The signed and packed methods used 26,274 and 22,916 games, respectively. Packing decreases both the certified mean bound (Figure~\ref{fig:bounds}, from \eqref{eq:cost} and \eqref{eq:packed}) and the observed mean for this representation. The maximum observed cost nonetheless increases from 401 to 578. Neither bound orders the maxima or supplies a tail guarantee for the signed method.
+
+Both signed implementations simulate the same edited stochastic law, rather than the strict-win law of the controls. Their observed means are estimates from 400 repetitions per arm, whereas the certified bounds hold for every prevalence under the specified channels. The experiment concerns a finite agent and deliberately chosen observation interfaces; it does not evaluate arbitrary agent edits or establish optimal query cost.
+
+\section{Relation to prior mathematics}
+The problem belongs mathematically to the theory of Bernoulli factories. The compact-domain multiparameter existence theorem of Paes Leme and Schneider \cite[Theorem~5.2]{multi} gives the almost-sure criterion in Appendix~\ref{sec:ends}. Work on combinatorial Bernoulli factories \cite{polytope,combinatorial} considers rounding to vertices subject to an expectation constraint, which need not prescribe a unique output law when barycentric coordinates are nonunique. In this investigation the entire target distribution is specified, including on the boundary of the population simplex. The scalar construction of \cite{debiased} studies bounded unbiased estimates of smooth interior-valued functions. The uniform-mean characterization for an affine target that can vanish on the boundary requires a separate converse.
+
+Greenshtein \cite{greenshtein} studies zero deficiency between sequential experiments; Greenshtein and Torgersen \cite{sequential} relate Hellinger information in stopped iid experiments to expected observation counts. Section~4 uses the classical stopped change-of-measure inequality \cite{kaufmann}. The particular construction here derives two nearby physical populations from failure of the supported-span condition, with different orders of input and output divergence.
+
+Mossel and Peres \cite{mossel} derive rational absorption laws and block simulations for finite-state factories. Paes Leme and Schneider \cite[Theorem~3.1]{correction} disprove general multivariate rational sufficiency using a function on the open two-simplex whose coprime denominator vanishes at its boundary. The argument in Section~5 uses rationality only as a necessary condition. Sufficiency follows instead by a nonnegative lift and rejection sampling. The rational ladder construction in the dice-enterprise literature \cite[Theorem~3.1]{dice} concerns an open simplex and a different simulation argument.
+
+The two principal theorems characterize resource classes of a finite interface using the supports and linear structure of the specified target. Huber's linear factory \cite{huber} supplies the signed construction's correction. Rational absorption, cone duality, rejection sampling and stopped information inequalities are existing techniques. Optimal expected query cost, dependent episodes, robustness to inaccurate channels and hard caps for general stochastic targets are left open.
+
+\section{Discussion and conclusion}
+Suppose we intend to investigate a family of future architectures. What should the original architecture observe? Given the target law, a finite menu of channels and a desired resource guarantee, the feasibility tests can be applied before collecting data. In particular, if the cone condition fails, no finite enlargement of the controller's state space suffices. One must change the observations, allow unbounded internal state or relax exactness.
+
+In the three-judge architecture, two additional binary streams suffice for uniformly finite expected query cost. A joint record costs more under the stated setup prices, but gives an output in one read. Feasibility and the cost bounds do not determine the cheapest sampler. Nor does the analysis account for the work required to obtain the conditional laws in the first place.
+
+In the general problem of unexecuted agents, these laws may themselves be unknown or lack an accessible finite representation. Even a small channel error can replace a structural zero by a positive entry and invalidate an exact guarantee. A mathematical treatment of uncertain channels remains necessary. The present results concern specified finite interfaces, not the prediction of arbitrary architectures.
+
+The design of an agent's architecture determines not only how it behaves but also what can subsequently be known about its behavior. This suggests that the construction of intelligent systems and the construction of mathematical knowledge about those systems need not be separate engineering problems.
+
+\appendix
+\section{Choosing observation channels from a finite design menu}\label{sec:design}
+Fix the existing instruments and assign nonnegative setup prices to the optional instruments. Adding an instrument preserves feasibility because a sampler may ignore it. Given a desired guarantee, seek a feasible subset of minimum total setup price. The judge study uses enumeration; the impossibility certificates also give a finite search procedure.
+
+For identification, any repair must distinguish a pair $\mu,\nu$ with $G\mu=G\nu$ and $T\mu\ne T\nu$, by including some $i$ for which $G_i\mu\ne G_i\nu$. For a missing local witness at $(x,y)$, a new instrument must contain a row supported inside $\supp t_y$ and positive at $x$. Rows positive everywhere cannot supply that witness when $t_y$ has a zero. For finite memory, a separation $Gh\ge0$, $t_yh<0$ survives every extension whose new rows have nonnegative product with $h$. At least one new row must have negative product.
+
+Each certificate gives a necessary clause on a proposed subset. Repeatedly select a cheapest subset satisfying the accumulated clauses and test feasibility. A failed test excludes the current subset without excluding any feasible subset. The search either finds a minimum-cost feasible subset or exhausts the finite menu. This procedure applies to the three tests just described; the panel study used direct enumeration. A setup-cost optimum need not minimize the number of observations per output.
+
+\section{Identification, local witnesses and hard query caps}\label{sec:ends}
+\paragraph{Uniform approximation.}
+If $\row(T)\subseteq\row(G)$, write $T=DG$ and estimate $G\mu$ by averaging bounded symbol indicators within each instrument. As the fixed number of independent queries per instrument increases, these estimates are uniformly mean-square consistent on $\Delta(X)$. Applying $D$ and projecting onto the probability simplex gives uniform consistency in total variation. Sampling from that estimate gives the desired uniform approximation, since the total variation of the resulting mixture is bounded by the expected conditional total variation. If row inclusion fails, the indistinguishable populations of Section~4 exclude uniform approximation.
+
+\paragraph{Almost-sure exactness.}
+A local witness at $(x,y)$ is a row $j\in J_y$ with $g_{jx}>0$. In addition to identification, almost-sure exactness requires such a witness for every positive $t_{yx}$. Suppose one is missing. Compare the point mass at $x$ with the uniform distribution on the zero set of $t_y$. Every symbol possible in the former population is also possible in the latter. Any finite observation and decision cylinder producing $y$ with positive probability in the first population must therefore have positive probability in the second, even with adaptive choices and auxiliary randomness. This contradicts exactness.
+
+Conversely, identification defines an affine continuous coordinate $f_y(p)=t_y\mu$ on $K=G\Delta(X)$, $p=G\mu$. If $f_y$ is positive at a point on an open cube face, some latent state with positive mixture weight has $t_{yx}>0$. Its witness $j$ has $p_j>0$ there. For all $p'\in K$,
+\[
+ f_y(p')\ge c_jp'_j,\qquad
+ c_j=\min_{x:g_{jx}>0}\frac{t_{yx}}{g_{jx}}>0.
+\]
+The face monomial of the compact-domain Bernoulli factory theorem \cite[Theorem~5.2]{multi} contains a factor $p'_j$; all its remaining factors are at most one. Taking the finite minimum of the applicable constants gives the required lower bound. If $1-f_y$ is positive on the face, another label supplies a witness and the complementary bound follows in the same manner. Constant coordinates are immediate. The cited theorem constructs an $f_y$ coin from independent source-coordinate coins, obtained by querying instruments and testing their symbols. Uniformly proposing labels and accepting on the corresponding coin yields almost-sure exactness. This is a specialization of the general existence theorem.
+
+\paragraph{Hard caps for deterministic targets.}
+For deterministic $T$, each state has a single target label $y(x)$. An instrument decodes the target if the support of each possible symbol consists of states with the same target label. One query then suffices. A constant target needs none.
+
+If no instrument decodes $T$, select an ambiguous symbol from each instrument, supported on states with at least two different target values. For every candidate output $y$, all these symbols have positive probability under the population uniform on states whose target differs from $y$. Follow the controller on a path which always returns the designated symbol of the chosen instrument. Under a hard cap, there are only finitely many instrument and symbol histories, and some terminal label and history on this path must have positive internal probability. Under the population excluding that label, the same history and terminal label have positive probability, contrary to exactness. Thus a deterministic target admitting any finite query cap admits a one-instrument decoder. This argument uses arbitrary mixing laws in the population domain and does not characterize stochastic-target deadlines.
+
+\section{Scope of the computational certificates}
+For rational channels, linear feasibility witnesses, including $Gh\ge0$ and $t_yh<0$, can be checked in rational arithmetic. A cone separation need not be a physical population; the lower bound in Section~4 constructs physical populations. The inverse design computation verifies the requested properties and costs of subsets of the given menu, and its optimality is limited to that menu. Numerical experiments characterize particular implementations; neither necessity proof relies on them.
+
+\section*{Code availability}
+The reproduction artifact contains implementations of the sampling procedures, computational certificates for the feasibility conditions, experimental scripts and numerical results.
+
+\ifdefined\blindreview
+\section*{Research methods and AI assistance}
+\else
+\section*{Acknowledgments and AI use}
+\fi
+Under the author's direction, OpenAI language models assisted throughout the work, including with proofs, computational experiments, and code.
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}
+\bibitem{greenshtein} Eitan Greenshtein. Comparison of sequential experiments. \emph{The Annals of Statistics}, 1996.
+\bibitem{sequential} Eitan Greenshtein and Erik Torgersen. Statistical information and expected number of observations for sequential experiments. \emph{Journal of Statistical Planning and Inference}, 1997.
+\bibitem{huber} Mark Huber. Nearly optimal Bernoulli factories for linear functions. arXiv:1308.1562, 2013.
+\bibitem{kaufmann} Emilie Kaufmann, Olivier Capp\'e, and Aur\'elien Garivier. On the complexity of best arm identification in multi-armed bandit models. arXiv:1407.4443, 2014.
+\bibitem{debiased} Jere Koskela, Toni Karvonen, Krzysztof \L atuszy\'nski, and Dario Span\`o. A debiased Bernoulli factory and unbiased estimation of a probability. arXiv:2510.01941, 2025.
+\bibitem{panel} Chao Li, Yingying Yu, and Yunfeng Li. How many humans are 32 LLM judges worth? arXiv:2609.21277, 2026.
+\bibitem{dice} Giulio Morina, Krzysztof \L atuszy\'nski, Piotr Nayar, and Alex Wendland. From the Bernoulli factory to a dice enterprise via perfect sampling of Markov chains. arXiv:1912.09229, 2019.
+\bibitem{mossel} Elchanan Mossel and Yuval Peres. New coins from old: computing with unknown bias. arXiv:math/0304143, 2003.
+\bibitem{polytope} Rad Niazadeh, Renato Paes Leme, and Jon Schneider. Combinatorial Bernoulli factories. arXiv:2011.03865, 2020.
+\bibitem{combinatorial} Renato Paes Leme and Rad Niazadeh. Combinatorial Bernoulli factories with polynomially many coins. arXiv:2611.17223, 2026.
+\bibitem{multi} Renato Paes Leme and Jon Schneider. Multiparameter Bernoulli factories. arXiv:2202.07216, 2022.
+\bibitem{correction} Renato Paes Leme and Jon Schneider. Note on finite-automata Bernoulli factories for rational functions. arXiv:2606.29595, 2026.
+\bibitem{sutton} Richard S. Sutton and Andrew G. Barto. \emph{Reinforcement Learning: An Introduction}. Second edition, MIT Press, 2018.
+\bibitem{gym} Mark Towers, Ariel Kwiatkowski, Jordan Terry, John U. Balis, Gianluca De Cola, Tristan Deleu, Manuel Goul\~ao, Andreas Kallinteris, Markus Krimmel, Arjun KG, Rodrigo Perez-Vicente, Andrea Pierr\'e, Sander Schulhoff, Jun Jet Tai, Hannah Tan, and Omar G. Younis. Gymnasium: A standard interface for reinforcement learning environments. arXiv:2407.17032, 2024.
+\end{thebibliography}
+\end{document}

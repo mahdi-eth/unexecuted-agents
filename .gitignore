@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.synctex.gz
+fresh-games.json
+built/

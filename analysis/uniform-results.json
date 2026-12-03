@@ -1,0 +1,90 @@
+{
+  "archived_episodes": 250,
+  "designs": {
+    "almost sure": {
+      "choices": [
+        [
+          4
+        ],
+        [
+          3
+        ]
+      ],
+      "cost": 1
+    },
+    "finite memory": {
+      "choices": [
+        [
+          5
+        ]
+      ],
+      "cost": 3
+    },
+    "uniform mean": {
+      "choices": [
+        [
+          3,
+          4
+        ]
+      ],
+      "cost": 2
+    }
+  },
+  "finite_mean_lower_bound": {
+    "1/10": "27/7",
+    "1/100": "297/7",
+    "1/1000": "2997/7",
+    "1/10000": "29997/7"
+  },
+  "lower_worlds": {
+    "chi_bound": "1/9",
+    "factor": "3/7",
+    "minus": [
+      "1/16",
+      "1/16",
+      "1/16",
+      "11/48",
+      "1/16",
+      "11/48",
+      "11/48",
+      "1/16"
+    ],
+    "plus": [
+      "7/48",
+      "7/48",
+      "7/48",
+      "1/16",
+      "7/48",
+      "1/16",
+      "1/16",
+      "11/48"
+    ],
+    "target_minus": "3/4",
+    "target_plus": "5/12",
+    "zero": [
+      "1/4",
+      "1/4",
+      "1/4",
+      "0",
+      "1/4",
+      "0",
+      "0",
+      "0"
+    ]
+  },
+  "majority_first": 493,
+  "max_source_calls": 5852,
+  "outputs": 1000,
+  "seed": 26120371,
+  "source_order": [
+    "vote0",
+    "vote1",
+    "vote2",
+    "all0",
+    "all1",
+    "joint"
+  ],
+  "target": "126/250",
+  "total_source_calls": 257980,
+  "uniform_expected_call_bound": "960"
+}

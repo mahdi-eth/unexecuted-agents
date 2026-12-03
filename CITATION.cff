@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Please cite this manuscript when using the results or software."
+type: unpublished
+title: "On the Mathematics of Unexecuted Agents Under Finite Information"
+abstract: "Mathematical foundations for exact simulation, historical evidence and resource-constrained agent decisions."
+authors:
+  - family-names: Ettehadnejad
+    given-names: Mahdi
+    affiliation: Independent Researcher
+    orcid: "https://orcid.org/0009-0009-1912-8489"
+

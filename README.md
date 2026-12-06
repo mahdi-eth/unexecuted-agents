@@ -8,6 +8,6 @@ The paper characterizes when a modified output distribution can be sampled exact
 
 ## Reproduction
 
-Install the pinned dependencies with `python -m pip install -r requirements.txt`. Run `python validate.py` for the binary channel certificates and seeded judge-archive replay. Run `python blackjack.py reproduced.json` for fresh seeded Gymnasium episodes and compare the output with [blackjack-results.json](blackjack-results.json). The judge data are sampled with replacement from a fixed empirical population.
+Use Python 3.10 and install the pinned dependencies with `python -m pip install -r requirements.txt`. Run `python validate.py` for the binary channel certificates and seeded judge-archive replay. Run `python blackjack.py reproduced.json` for fresh seeded Gymnasium episodes and compare the output with [blackjack-results.json](blackjack-results.json). The judge data are sampled with replacement from a fixed empirical population.
 
 To build the manuscript, run pdflatex twice on unexecuted-agents-final.tex from the paper directory. See [provenance](PROVENANCE.md), the [experiment plan](experiment-plan.md) and [licenses](LICENSE.md).
